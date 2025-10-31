@@ -1,0 +1,67 @@
+/* 全局设置 开始 */
+html {
+    width: 100%;
+    height: 100%;
+}
+body {
+    width: 100%;
+    height: 100%;
+}
+/* 全局设置 结束 */
+
+/* 共同板块 开始 */
+
+
+/* 中心板块 结束 */
+
+/* index 开始 */
+#login_btn {
+    margin-top: 50px;
+}
+/* index 结束 */
+
+/* register 开始 */
+.user_login {
+    margin-top: 0.1em;
+}
+/* register 结束 */
+
+/* admin_user 开始 */
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 auto; /* 使表格水平居中 */
+    font-color: #333;
+}
+
+.user-table th, .user-table td {
+    text-align: center; /* 使表格内容居中 */
+    padding: 8px;
+    border: 1px solid #ddd;
+}
+/* admin_user 结束 */
+
+/* user_info 开始 */
+.user-info-list {
+    list-style-type: none; /* 去掉默认的列表样式 */
+    padding: 0; /* 去掉默认的内边距 */
+    margin: 20px auto; /* 水平居中 */
+    border: 1px solid #ddd; /* 添加边框 */
+    border-radius: 5px; /* 添加圆角 */
+    max-width: 300px; /* 设置最大宽度 */
+}
+
+.user-info-list li {
+    padding: 10px; /* 设置内边距 */
+    border-bottom: 1px solid #ddd; /* 添加底部边框 */
+}
+
+.user-info-list li:last-child {
+    border-bottom: none; /* 去掉最后一个元素的底部边框 */
+}
+
+.user-info-list li span {
+    font-weight: bold; /* 设置标签文本为粗体 */
+    margin-right: 5px; /* 设置标签文本和值之间的间距 */
+}
+/* user_info 结束 */

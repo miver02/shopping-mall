@@ -12,27 +12,48 @@ app.secret_key = 'A0Zr98j/3yX R~XHH!jmN]LWX/,?RT'
 bootstrap = Bootstrap(app)
 DATABASE = './SIMS.db'
 ADMIN_NAME = 'admin'
-ADMIN_PWD = '123456'
+ADMIN_PWD = '1234'
 
 
-# 连接数据库
+
 def conn_db():
+    """
+    连接数据库
+    :return: 数据库连接对象
+    """
     try:
         return sqlite3.connect(DATABASE)
     except Exception as e:
         print(e)
 
-
 @app.before_request
 def before_request():
+    """
+    在每次请求开始前执行的操作
+    """
+    # 为全局g对象绑定数据库连接，确保在整个请求生命周期中可以访问数据库
     g.db = conn_db()
 
 
-# 关闭连接
+
 @app.teardown_request
 def teardown_request(exception):
+    """
+    请求结束时执行数据库连接关闭操作。
+
+    该函数检查当前应用上下文中是否存在数据库连接，并在存在时将其关闭。
+    这是一个由Flask框架提供的装饰器函数，确保在每次请求结束后，无论请求是否成功，
+    都可以优雅地关闭数据库连接，以防止资源泄露。
+
+    参数:
+    - exception: 如果在请求处理过程中发生异常，该参数将传递异常信息。否则为None。
+
+    返回值:
+    无返回值。
+    """
     if hasattr(g, 'db'):
         g.db.close()
+
 
 
 # 数据查询
@@ -85,8 +106,8 @@ def admin_goods():
         if not id:
             flash('未选定')
             return redirect(url_for('admin_goods'))
-        if request.form.get('modify',None) == '修改':
-            return redirect(url_for('admin_modify_good', id = id[0]))
+        if request.form.get('modify', None) == '修改':
+            return redirect(url_for('admin_modify_good', id=id[0]))
         elif request.form.get('delete', None) == '删除':
             cur.execute('''DELETE FROM goods WHERE bar_code = ?''', [id[0]])
             conn.commit()
@@ -114,13 +135,13 @@ def admin_orders():
     for i in order_ids:
         sum = 0
         for record in orders:
-            if record['order_id']== i:
-                sum += round(record['price'] * record['number'],2)
+            if record['order_id'] == i:
+                sum += round(record['price'] * record['number'], 2)
         sum_list.append(sum)
-        user_id.append(query_db('''select use_id from history WHERE order_id = ?''',[i], True)['use_id'])
+        user_id.append(query_db('''select use_id from history WHERE order_id = ?''', [i], True)['use_id'])
 
     return render_template('admin_orders.html', error=error, order_ids=order_ids,
-                           orders=orders, sum_list=sum_list[::-1], user_id= user_id)
+                           orders=orders, sum_list=sum_list[::-1], user_id=user_id)
 
 
 @app.route('/admin/add_good', methods=['GET', 'POST'])
@@ -160,11 +181,11 @@ def admin_modify_good(id=0):
         cur = db.cursor()
         cur.execute('''UPDATE goods set bar_code=?, good_name=?, price=?, type=?, description=? WHERE bar_code=?''',
                     [request.form['bar_code'], request.form['good_name'], request.form['price'], request.form['type'],
-                    request.form['description'], id])
+                     request.form['description'], id])
         db.commit()
         flash('商品信息更新成功！')
         return redirect(url_for('admin'))
-    return render_template('admin_modify_good.html', error = error, good = good)
+    return render_template('admin_modify_good.html', error=error, good=good)
 
 
 @app.route('/admin/query_good', methods=['GET', 'POST'])
@@ -176,17 +197,17 @@ def admin_query_good():
             return redirect(url_for('admin_modify_good', id=good['bar_code']))
         else:
             error = 'Sorry, there is no commodity to match'
-    return render_template('admin_query_good.html', error = error)
+    return render_template('admin_query_good.html', error=error)
 
 
 @app.route('/admin/users', methods=['GET', 'POST'])
 def admin_users():
-    error=None
-    users = query_db('''SElECT * From users''',[], False)
-    return render_template('admin_users.html', error = error, users=users)
+    error = None
+    users = query_db('''SElECT * From users''', [], False)
+    return render_template('admin_users.html', error=error, users=users)
 
 
-@app.route('/admin', methods=['GET','POST'])
+@app.route('/admin', methods=['GET', 'POST'])
 def admin():
     return render_template('admin.html')
 
@@ -226,11 +247,14 @@ def user_register():
             error = 'The twice passwords are not the same'
         elif query_db('''select * from users WHERE user_name=?''', [request.form['username']], True) is not None:
             error = 'The username is already taken'
+        elif query_db('''select * from users WHERE phone=?''', [request.form['phone']], True) is not None:
+            error = 'The phone is already taken'
         else:
-            # 生成用户ID
-            user_id = random.randint(1000, 9999)
             db = conn_db()
             cur = db.cursor()
+            # 生成用户ID
+            cur.execute("SELECT MAX(user_id) FROM users")
+            user_id = cur.fetchone()[0] + 1
             cur.execute("INSERT INTO users (user_id, user_name, passwd, phone, addr, members) VALUES (?,?,?,?,?,?)",
                         [user_id, request.form['username'], request.form['password'], request.form['phone'],
                          request.form['address'], "否"])
@@ -352,12 +376,12 @@ def user_order():
 
     # 计算总金额
     for record in order:
-        sum += round(record[2] * record[3],2)
+        sum += round(record[2] * record[3], 2)
 
     order = cur.execute('''SELECT * FROM "order"''')
     if request.method == 'POST':
         if request.form.get('all', None) == '全部购买':
-            order_id = query_db('''SELECT max(order_id) FROM history''',[],True)['max(order_id)'] + 1
+            order_id = query_db('''SELECT max(order_id) FROM history''', [], True)['max(order_id)'] + 1
             print(order_id)
             cur.execute('''INSERT INTO history (order_id, use_id, good_id, good_name, number, price) \
                             SELECT ?,?,bar_code,good_name,number,price FROM "order"''',
@@ -410,8 +434,8 @@ def user_orders():
     for i in order_ids:
         sum = 0
         for record in orders:
-            if record['order_id']== i:
-                sum += round(record['price'] * record['number'],2)
+            if record['order_id'] == i:
+                sum += round(record['price'] * record['number'], 2)
         sum_list.append(sum)
 
     return render_template('user_orders.html', error=error, order_ids=order_ids, orders=orders, sum_list=sum_list[::-1])
@@ -425,4 +449,4 @@ def user():
 
 
 if __name__ == '__main__':
-    app.run()
+    app.run(debug=True)

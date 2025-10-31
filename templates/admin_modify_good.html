@@ -1,76 +1,131 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>商品信息</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script type="application/x-javascript"> addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false); function hideURLbar(){ window.scrollTo(0,1); } </script>
-<meta name="keywords" content="" />
-<link href="../static/css/style.css" rel='stylesheet' type='text/css' />
-<!--webfonts-->
-<link href='fonts.useso.com/css?family=PT+Sans:400,700,400italic,700italic|Oswald:400,300,700' rel='stylesheet' type='text/css'>
-<link href='fonts.useso.com/css?family=Exo+2' rel='stylesheet' type='text/css'>
-<!--//webfonts-->
-<script ></script>
-</head>
+{% extends "base_header.html" %}
+
+{% block title %} 商品信息 {% endblock %}
 
 {% block content %}
-<body>
-<script>$(document).ready(function(c) {
-	$('.close').on('click', function(c){
-		$('.login-form').fadeOut('slow', function(c){
-	  		$('.login-form').remove();
-		});
-	});
-});
-</script>
- <!--SIGN UP-->
- <h1>商品信息</h1>
-<div class="login-form">
-	<div class="close"> </div>
-		<div class="head-info">
-			<label class="lbl-1"> </label>
-			<label class="lbl-2"> </label>
-			<label class="lbl-3"> </label>
-		</div>
-			<div class="clear"> </div>
+<style>
+/* 基本样式 */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 0;
+}
 
-            {% if error %}
-            <div class = error>
-              <strong>Error : </strong> {{error}}
-            </div>
-            {% endif%}
+/* 标题样式 */
+h1 {
+    color: #333;
+    text-align: center;
+    margin-top: 20px;
+}
 
-			 <form action="" method=post>
-                 {% if good %}
-                    <input type="text" class="test" name=bar_code size=30 value={{good.bar_code}}  onfocus="if (value =={{good.bar_code}})value=''" onblur="if (value =='')value={{good.bar_code}}">
-                     <br><br>
-                    <input type=text class="test" name=good_name size=30 value={{good.good_name}} onfocus="if (value =={{good.good_name}})value=''" onblur="if (value =='')value={{good.good_name}}">
-                     <br><br>
-                     <input type=text class="test" name=price size=30 value={{good.price}}  onfocus="if (value =={{good.price}})value=''" onblur="if (value =='')value={{good.price}}">
-                     <br><br>
-                     <input type="text" class="test" name="type" size="30" value={{good.type}}  onfocus="if (value =={{good.type}})value=''" onblur="if (value =='')value={{good.type}}">
-                     <br><br>
-                     <input type="text" class="test" name="description" size="30" value={{good.description}}  onfocus="if (value =={{good.description}})value=''" onblur="if (value =='')value={{good.description}}">
-                     <br><br>
-                 {% endif %}
+/* 登录表单容器样式 */
+.login-form {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    margin: 20px auto;
+    padding: 20px;
+    text-align: center;
+}
 
-                <div class=actions>
-                <input type="submit" value="修改" >
-                </div>
-             </form>
+/* 关闭按钮样式 */
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 20px;
+    color: #999;
+}
 
+/* 表单输入框样式 */
+.test {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
 
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <ul class=flashes>
-        {% for message in messages %}
-          <li>{{ message }}</li>
-        {% endfor %}
-        </ul>
-      {% endif %}
-    {% endwith %}
+/* 提交按钮样式 */
+.actions input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
 
+.actions input[type="submit"]:hover {
+    background-color: #45a049;
+}
+
+/* 错误信息样式 */
+.error {
+    color: red;
+    background-color: #ffe6e6;
+    border: 1px solid #ffcccc;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+}
+
+/* 清除浮动 */
+.clear {
+    clear: both;
+}
+
+/* 头部信息标签样式 */
+.head-info label {
+    display: inline-block;
+    width: 100px;
+    margin: 10px 0;
+    font-weight: bold;
+    color: #555;
+}
+</style>
+<!-- 商品信息标题 -->
+<h1>Goods Info</h1>
+<div class="login-form" style="width:30%; height: 30%;min-height: 382px;min-width: 538px;">
+    <div class="close"></div>
+    <div class="head-info">
+        <label class="lbl-1"></label>
+        <label class="lbl-2"></label>
+        <label class="lbl-3"></label>
+    </div>
+    <div class="clear"></div>
+    <!-- 显示错误信息 -->
+    {% if error %}
+    <div class="error">
+        <strong>Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+    <!-- 商品信息表单 -->
+    <form action="" method="post">
+        {% if good %}
+            <input type="text" class="test" name="bar_code" size="30" value="{{ good.bar_code }}" onfocus="if (value == '{{ good.bar_code }}') value=''" onblur="if (value == '') value='{{ good.bar_code }}'">
+            <br><br>
+            <input type="text" class="test" name="good_name" size="30" value="{{ good.good_name }}" onfocus="if (value == '{{ good.good_name }}') value=''" onblur="if (value == '') value='{{ good.good_name }}'">
+            <br><br>
+            <input type="text" class="test" name="price" size="30" value="{{ good.price }}" onfocus="if (value == '{{ good.price }}') value=''" onblur="if (value == '') value='{{ good.price }}'">
+            <br><br>
+            <input type="text" class="test" name="type" size="30" value="{{ good.type }}" onfocus="if (value == '{{ good.type }}') value=''" onblur="if (value == '') value='{{ good.type }}'">
+            <br><br>
+            <input type="text" class="test" name="description" size="30" value="{{ good.description }}" onfocus="if (value == '{{ good.description }}') value=''" onblur="if (value == '') value='{{ good.description }}'">
+            <br><br>
+        {% endif %}
+        <div class="actions">
+            <input type="submit" value="修改">
+        </div>
+    </form>
 </div>
-</body>
 {% endblock %}
-</html>
+
+{% block tail_js %}
+window.location.href = "{{ url_for('admin') }}";
+{% endblock %}
