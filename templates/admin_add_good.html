@@ -1,42 +1,227 @@
-{% extends "base_header.html" %}
+{% extends "admin_base.html" %}
 
-{% block title %} 添加商品 {% endblock %}
+{% block title %}添加商品{% endblock %}
 
-{% block header_js %}
-    addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false);
-    function hideURLbar() { window.scrollTo(0,1); }
+{% block extra_css %}
+<style>
+    .add-good-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        /* backdrop-filter: blur(10px); */
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-title {
+        font-size: 24px;
+        color: rgb(250, 131, 151);
+        text-align: center;
+        margin-bottom: 30px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: rgb(250, 131, 151);
+        font-size: 16px;
+        font-weight: 500;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 0;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid rgba(0, 0, 0, 0.7);
+        color: #000;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .form-control:focus {
+        border-bottom-color: #000;
+        box-shadow: 0 1px 0 0 #000;
+    }
+
+    .form-control::placeholder {
+        color: rgba(0, 0, 0, 0.5);
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background: rgb(250, 131, 151);
+        color: #fff;
+        border: none;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+        background: rgb(250, 131, 151);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    /* 输入框动画效果 */
+    .form-control:focus + .focus-border {
+        width: 100%;
+        transition: 0.4s;
+    }
+
+    .focus-border {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: #000;
+        transition: 0.4s;
+    }
+
+    /* 必填项标记 */
+    .required::after {
+        content: '*';
+        color: rgba(255, 0, 0, 0.7);
+        margin-left: 4px;
+    }
+
+    /* 输入框组合样式 */
+    .input-group {
+        display: flex;
+        gap: 20px;
+    }
+
+    .input-group .form-group {
+        flex: 1;
+    }
+
+    .input-with-preview {
+        position: relative;
+    }
+
+    .image-preview {
+        margin-top: 10px;
+        width: 100px;
+        height: 100px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid rgba(250, 131, 151, 0.2);
+    }
+
+    .image-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.3s ease;
+    }
+
+    .image-preview img:hover {
+        transform: scale(1.1);
+    }
+</style>
 {% endblock %}
 
 {% block content %}
-<!-- SIGN UP -->
-<h1>添加商品</h1>
-<div class="login-form">
-    <div class="close"></div>
-    <div class="head-info">
-        <label class="lbl-1"></label>
-        <label class="lbl-2"></label>
-        <label class="lbl-3"></label>
-    </div>
-    <div class="clear"></div>
-    {% if error %}
-    <div class="error">
-        <strong>Error:</strong> {{ error }}
-    </div>
-    {% endif %}
-    <form action="" method="post">
-        <input type="text" class="text" name="bar_code" value="商品编号" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '商品编号';}">
-        <input type="text" class="text" name="good_name" value="商品名称" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '商品名称';}">
-        <input type="text" class="text" name="price" value="商品定价" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '商品定价';}">
-        <input type="text" class="text" name="type" value="商品类型" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '商品类型';}">
-        <input type="text" class="text" name="description" value="商品描述" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '商品描述';}">
-        <div class="actions" style="margin-top:5em;">
-            <input type="submit" value="确定">
+<div class="add-good-container">
+    <h2 class="form-title">添加新商品</h2>
+    <form method="post">
+        <div class="form-group">
+            <label class="required">商品编号</label>
+            <input type="text" name="bar_code" class="form-control" required placeholder="请输入商品编号">
+            <span class="focus-border"></span>
         </div>
+
+        <div class="input-group">
+            <div class="form-group">
+                <label class="required">商品名称</label>
+                <input type="text" name="good_name" class="form-control" required placeholder="请输入商品名称">
+                <span class="focus-border"></span>
+            </div>
+            <div class="form-group">
+                <label class="required">商品价格</label>
+                <input type="number" name="price" class="form-control" required placeholder="请输入商品价格">
+                <span class="focus-border"></span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <div class="form-group">
+                <label class="required">商品类型</label>
+                <input type="text" name="type" class="form-control" required placeholder="请输入商品类型">
+                <span class="focus-border"></span>
+            </div>
+            <div class="form-group">
+                <label class="required">库存数量</label>
+                <input type="number" name="stock" class="form-control" required placeholder="请输入库存数量">
+                <span class="focus-border"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>商品图片路径</label>
+            <div class="input-with-preview">
+                <input type="text" name="img" class="form-control" 
+                       placeholder="请输入图片路径 (例如: images/product.jpg)"
+                       value="images/default_product.jpg">
+                <div class="image-preview">
+                    <img id="previewImage" src="/static/images/default_product.jpg" alt="商品图片预览">
+                </div>
+            </div>
+            <span class="focus-border"></span>
+        </div>
+
+        <div class="form-group">
+            <label>商品描述</label>
+            <textarea name="description" class="form-control" placeholder="请输入商品描述"></textarea>
+            <span class="focus-border"></span>
+        </div>
+
+        <button type="submit" class="submit-btn">添加商品</button>
     </form>
 </div>
 {% endblock %}
 
-{% block tail_js %}
-window.history.back();
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('input[name="img"]').on('input', function() {
+        let imgPath = $(this).val();
+        if (imgPath) {
+            $('#previewImage').attr('src', '/static/' + imgPath);
+        } else {
+            $('#previewImage').attr('src', '/static/images/default_product.jpg');
+        }
+    });
+
+    // 处理图片加载错误
+    $('#previewImage').on('error', function() {
+        $(this).attr('src', '/static/images/default_product.jpg');
+    });
+});
+</script>
 {% endblock %}
 

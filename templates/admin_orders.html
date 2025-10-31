@@ -1,46 +1,176 @@
-{% extends "base_header.html" %}
+{% extends "admin_base.html" %}
 
-{% block title %} 所有订单 {% endblock %}
+{% block title %}订单管理{% endblock %}
 
-{% block content %}
-<!-- 订单信息标题 -->
-<h1>所有订单</h1>
-<div class="show-form" style="width: 30%; height: auto; min-height: 300px; min-width: 700px;">
-    <div class="close"></div>
-    <div class="head-info">
-        <label class="lbl-1"></label>
-        <label class="lbl-2"></label>
-        <label class="lbl-3"></label>
-    </div>
-    <!-- 显示订单信息 -->
-    {% if order_ids %}
-        {% for order_id in order_ids %}
-            <h5 align="center">订单号: {{ order_id }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;用户编号: {{ user_id.pop(0) }}</h5>
-            <table width="600" border="1" align="center" class="user-table">
-                <tr>
-                    <th align="center">商品编号</th>
-                    <th align="center">商品名</th>
-                    <th align="center">商品价格</th>
-                    <th align="center">购买数量</th>
-                </tr>
-                {% for record in orders %}
-                    {% if record.order_id == order_id %}
-                        <tr>
-                            <td>{{ record.good_id }}</td>
-                            <td>{{ record.good_name }}</td>
-                            <td>{{ record.price }}</td>
-                            <td>{{ record.number }}</td>
-                        </tr>
-                    {% endif %}
-                {% endfor %}
-            </table>
-            <h5 align="center">合计: {{ sum_list.pop() }}</h5>
-            <br><br>
-        {% endfor %}
-    {% endif %}
-</div>
+{% block extra_css %}
+<style>
+    body {
+        background-image: url('/static/images/bg1.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        /* background: rgba(255, 255, 255, 0.3); */
+        backdrop-filter: blur(10px);
+        z-index: -1;
+    }
+
+    .orders-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .header-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-title {
+        color: rgb(250, 131, 151);
+        font-size: 24px;
+        margin: 0;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .table-container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 15px;
+        padding: 20px;
+        overflow: auto;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .orders-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .orders-table th {
+        padding: 15px;
+        color: rgb(250, 131, 151);
+        font-weight: 600;
+        text-align: center;
+        border-bottom: 2px solid rgba(250, 131, 151, 0.3);
+        background: rgba(250, 131, 151, 0.1);
+    }
+
+    .orders-table td {
+        padding: 15px;
+        color: rgb(250, 131, 151);
+        border-bottom: 1px solid rgba(250, 131, 151, 0.2);
+        text-align: center;
+    }
+
+    .orders-table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .orders-table tbody tr:hover {
+        background: rgba(250, 131, 151, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .quantity-badge {
+        background: rgba(250, 131, 151, 0.2);
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 0.9em;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 40px;
+        color: rgb(250, 131, 151);
+        font-size: 1.1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(5px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .price-column {
+        font-weight: 600;
+    }
+
+    .time-column {
+        font-size: 0.9em;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+        .table-container {
+            padding: 10px;
+        }
+        
+        .orders-table th,
+        .orders-table td {
+            padding: 10px 5px;
+            font-size: 0.9em;
+        }
+    }
+</style>
 {% endblock %}
 
-{% block tail_js %}
-window.location.href = "{{ url_for('admin') }}";
+{% block content %}
+<div class="orders-container">
+    <div class="header-section">
+        <h2 class="page-title">
+            <i class="fas fa-history"></i> 订单历史
+        </h2>
+    </div>
+
+    {% if orders %}
+    <div class="table-container">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>订单ID</th>
+                    <th>用户ID</th>
+                    <th>商品编号</th>
+                    <th>商品名称</th>
+                    <th>数量</th>
+                    <th>单价</th>
+                    <th>总价</th>
+                    <th>创建时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order[0] }}</td>
+                    <td>{{ order[1] }}</td>
+                    <td>{{ order[2] }}</td>
+                    <td>{{ order[3] }}</td>
+                    <td><span class="quantity-badge">{{ order[4] }}</span></td>
+                    <td class="price-column">￥{{ "%.2f"|format(order[5]|float) }}</td>
+                    <td class="price-column">￥{{ "%.2f"|format(order[4] * order[5]|float) }}</td>
+                    <td class="time-column">{{ order[6] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-message">
+        <i class="fas fa-shopping-cart"></i>
+        暂无订单数据
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

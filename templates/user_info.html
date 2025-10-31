@@ -1,32 +1,114 @@
-{% extends "base_header.html" %}
+{% extends "user_base.html" %}
 
-{% block title %}
-    个人信息
+{% block title %}个人信息{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 基础背景样式 */
+    body {
+        background-image: url('/static/images/bg1.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+        z-index: -1;
+    }
+
+    .info-container {
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.1);
+        /* backdrop-filter: blur(5px); */
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-group {
+        margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .info-label {
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: rgb(250, 131, 151);
+        font-size: 16px;
+    }
+
+    .info-value {
+        padding: 10px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: rgb(250, 131, 151);
+    }
+
+    .action-btn {
+        display: inline-block;
+        padding: 10px 20px;
+        background: rgba(250, 131, 151, 0.3);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+        background: rgba(250, 131, 151, 0.5);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(250, 131, 151, 0.2);
+    }
+</style>
 {% endblock %}
 
 {% block content %}
-<!-- 个人信息标题 -->
-<h1>个人信息</h1>
-<div class="show-form">
-    <div class="close"></div>
-    <div class="head-info">
-        <label class="lbl-1"></label>
-        <label class="lbl-2"></label>
-        <label class="lbl-3"></label>
-    </div>
-    <div class="clear"></div>
-    <!-- 显示用户信息 -->
+<div class="info-container">
     {% if user %}
-    <ul class="user-info-list">
-        <li>用户名: {{ user.user_name }}</li>
-        <li>手机号: {{ user.phone }}</li>
-        <li>收货地址: {{ user.addr }}</li>
-        <li>会员: {{ user.members }}</li>
-    </ul>
+        <div class="info-group">
+            <div class="info-label">用户名</div>
+            <div class="info-value">{{ user[1] }}</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">密码</div>
+            <div class="info-value">******</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">电话</div>
+            <div class="info-value">{{ user[3] if user[3] else '未设置' }}</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">地址</div>
+            <div class="info-value">{{ user[4] if user[4] else '未设置' }}</div>
+        </div>
+
+        <a href="{{ url_for('user.modify') }}" class="action-btn">
+            <i class="fas fa-edit"></i> 修改信息
+        </a>
+    {% else %}
+        <div class="info-group">
+            <div class="info-value">{{ get_flashed_messages()[0] if get_flashed_messages() else '未找到用户信息' }}</div>
+        </div>
+        <a href="{{ url_for('user.login') }}" class="action-btn">
+            <i class="fas fa-sign-in-alt"></i> 请先登录
+        </a>
     {% endif %}
 </div>
-{% endblock %}
-
-{% block tail_js %}
-window.location.href = "{{ url_for('user') }}";
 {% endblock %}

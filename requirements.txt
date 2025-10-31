@@ -1,0 +1,3 @@
+# Web框架和扩展
+flask==3.0.0
+flask_bootstrap==3.3.7.1

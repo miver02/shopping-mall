@@ -1,45 +1,187 @@
-{% extends "base_header.html" %}
+{% extends "user_base.html" %}
 
-{% block title %}
-    用户注册
+{% block title %}用户注册{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    .login-container {
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .login-title {
+        font-size: 28px;
+        color: rgb(250, 131, 151);
+        text-align: center;
+        margin-bottom: 30px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: rgb(250, 131, 151);
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .form-group label i {
+        margin-right: 8px;
+        color: rgb(250, 131, 151);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.7);
+        border: none;
+        border-bottom: 2px solid rgba(250, 131, 151, 0.5);
+        border-radius: 8px;
+        color: #333;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.9);
+        border-bottom-color: rgb(250, 131, 151);
+        box-shadow: 0 4px 12px rgba(250, 131, 151, 0.1);
+    }
+
+    textarea.form-control {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background: rgb(250, 131, 151);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        color: rgb(250, 131, 151);
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+        color: rgb(250, 131, 151);
+        text-shadow: 0 0 8px rgba(250, 131, 151, 0.4);
+        text-decoration: none;
+    }
+
+    .alert {
+        background: rgba(255, 255, 255, 0.9);
+        border-left: 4px solid rgb(250, 131, 151);
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        color: rgb(250, 131, 151);
+    }
+
+    .link-container {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .link-container a {
+        display: inline-block;
+        margin: 5px 10px;
+        color: rgb(250, 131, 151);
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .link-container a:hover {
+        text-shadow: 0 0 8px rgba(250, 131, 151, 0.4);
+    }
+</style>
 {% endblock %}
 
 {% block content %}
-<!-- 用户注册标题 -->
-<h1>User Register</h1>
-<div class="login-form" style="width:30%; height: 30%;min-height: 382px;min-width: 538px;">
-    <div class="close"></div>
-    <div class="head-info">
-        <label class="lbl-1"></label>
-        <label class="lbl-2"></label>
-        <label class="lbl-3"></label>
-    </div>
-    <div class="clear"></div>
-    <!-- 显示错误信息 -->
+<div class="login-container">
+    <h2 class="login-title">用户注册</h2>
     {% if error %}
-    <div class="error">
-        <strong>Error:</strong> {{ error }}
+    <div class="alert">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
     </div>
     {% endif %}
-    <!-- 用户注册表单 -->
-    <form action="" method="post">
-        <input type="text" class="text" name="username" value="用户名" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '用户名';}">
-        <div class="key">
-            <input type="password" name="password" value="123456" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '123456';}">
+    
+    <form action="{{ url_for('user.register') }}" method="post">
+        <div class="form-group">
+            <label for="username">
+                <i class="fas fa-user"></i> 用户名
+            </label>
+            <input type="text" class="form-control" id="username" name="username" required>
         </div>
-        <div class="key">
-            <input type="password" name="password1" value="123456" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '123456';}">
+        
+        <div class="form-group">
+            <label for="password">
+                <i class="fas fa-lock"></i> 密码
+            </label>
+            <input type="password" class="form-control" id="password" name="password" required>
         </div>
-        <input type="text" class="text" name="phone" value="手机号" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '手机号';}">
-        <input type="text" class="text" name="address" value="地址" onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '地址';}">
-        <div class="actions">
-            <input type="submit" class="user_login" value="注册">
+        
+        <div class="form-group">
+            <label for="password1">
+                <i class="fas fa-lock"></i> 确认密码
+            </label>
+            <input type="password" class="form-control" id="password1" name="password1" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="phone">
+                <i class="fas fa-phone"></i> 手机号码
+            </label>
+            <input type="tel" class="form-control" id="phone" name="phone" pattern="[0-9]{11}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="address">
+                <i class="fas fa-map-marker-alt"></i> 收货地址
+            </label>
+            <textarea class="form-control" id="address" name="address" required></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn">
+            <i class="fas fa-user-plus"></i> 注册
+        </button>
+        
+        <div class="link-container">
+            <a href="{{ url_for('user.login') }}">
+                <i class="fas fa-sign-in-alt"></i> 已有账号？立即登录
+            </a>
+            <a href="{{ url_for('logout') }}">
+                <i class="fas fa-home"></i> 返回首页
+            </a>
         </div>
     </form>
 </div>
-{% endblock %}
-
-{% block tail_js %}
-window.location.href = "{{ url_for('index') }}";
 {% endblock %}
 

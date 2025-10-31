@@ -1,31 +1,669 @@
-{% extends "base_header.html" %}
+{% extends "user_base.html" %}
 
-{% block title %}
-    登录注册
+{% block title %}购物商城首页{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 基础背景样式优化 */
+    body {
+        background-image: url('/static/images/bg1.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.2);  /* 调整透明度 */
+        backdrop-filter: blur(8px);
+        z-index: -1;
+    }
+
+    /* 搜索框样式优化 */
+    .search-container {
+        max-width: 600px;
+        margin: 0 auto 30px;
+    }
+
+    .search-form {
+        display: flex;
+        position: relative;
+    }
+
+    .search-box {
+        width: 100%;
+        padding: 12px 20px;
+        border: 2px solid rgba(250, 131, 151, 0.3);
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.1);
+        color: rgb(250, 131, 151);
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .search-box:focus {
+        outline: none;
+        border-color: rgb(250, 131, 151);
+        box-shadow: 0 0 15px rgba(250, 131, 151, 0.2);
+    }
+
+    .search-box::placeholder {
+        color: rgba(247, 109, 132, 0.6);
+    }
+
+    /* 商品卡片样式优化 */
+    .product-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 20px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(250, 131, 151, 0.2);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(250, 131, 151, 0.2);
+        border-color: rgb(250, 131, 151);
+        background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* 商品图片样式优化 */
+    .product-image {
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%;
+        position: relative;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        transition: all 0.4s ease;
+        background: rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+    }
+
+    .product-image img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 10px;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* 商品展示区域样式优化 */
+    .products-container {
+        padding: 30px;
+        margin: 0 auto;
+        max-width: 1600px;
+    }
+
+    /* 修改商品网格布局 */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 25px;
+        padding: 20px;
+        animation: fadeIn 0.8s ease;
+    }
+
+    /* 商品信息区域样式优化 */
+    .product-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    /* 第一行：商品名称和价格 */
+    .name-price-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 6px;
+        padding: 0 5px;
+    }
+
+    .product-name {
+        color: rgb(250, 131, 151);
+        font-size: 17px;
+        font-weight: 600;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1;
+        text-align: left;
+    }
+
+    .product-price {
+        color: rgb(250, 131, 151);
+        font-size: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+        background: rgba(250, 131, 151, 0.1);
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    /* 第二行：类型和库存 */
+    .type-stock-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 6px 0;
+        padding: 0 5px;
+    }
+
+    .product-type {
+        color: rgb(250, 131, 151);
+        font-size: 13px;
+        padding: 4px 12px;
+        background: rgba(250, 131, 151, 0.1);
+        border-radius: 15px;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .product-stock {
+        color: rgb(250, 131, 151);
+        font-size: 13px;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* 第三行：商品描述 */
+    .product-description {
+        color: rgba(250, 131, 151, 0.9);
+        font-size: 13px;
+        text-align: left;
+        line-height: 1.4;
+        padding: 8px 12px;
+        background: rgba(250, 131, 151, 0.05);
+        border-radius: 10px;
+        margin: 6px 0;
+        max-height: 40px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        /* -webkit-line-clamp: 2; */
+        -webkit-box-orient: vertical;
+        white-space: normal;
+    }
+
+    /* 按钮容器样式优化 */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 0 5px;
+    }
+
+    /* 按钮样式优化 */
+    .login-btn {
+        flex: 1;
+        background: rgba(250, 131, 151, 0.1);
+        color: rgb(250, 131, 151);
+        border: 1px solid rgba(250, 131, 151, 0.2);
+        border-radius: 25px;
+        padding: 8px 15px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .login-btn:hover {
+        background: rgb(250, 131, 151);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(250, 131, 151, 0.3);
+    }
+
+    .login-btn i {
+        font-size: 14px;
+    }
+
+    /* 无商品状态优化 */
+    .no-products {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 50px;
+        color: rgb(250, 131, 151);
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+    }
+
+    /* 分页控件样式（如果需要的话） */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .pagination-btn {
+        padding: 8px 15px;
+        border: 1px solid rgba(250, 131, 151, 0.3);
+        border-radius: 20px;
+        color: rgb(250, 131, 151);
+        background: rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .pagination-btn:hover {
+        background: rgb(250, 131, 151);
+        color: white;
+    }
+
+    /* 导航栏样式 */
+    .navbar {
+        background: rgba(255, 255, 255, 0.1) !important;
+        backdrop-filter: blur(5px);
+        border-bottom: 1px solid rgba(250, 131, 151, 0.2);
+    }
+
+    .navbar-brand, .nav-link {
+        color: rgb(250, 131, 151) !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .navbar-brand:hover, .nav-link:hover {
+        color: rgb(250, 131, 151) !important;
+        text-shadow: 0 0 8px rgba(250, 131, 151, 0.4);
+    }
+
+    /* 欢迎标题样式优化 */
+    .welcome-section {
+        text-align: center;
+        padding: 30px 0;
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    .welcome-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, rgb(250, 131, 151), transparent);
+    }
+
+    .welcome-title {
+        font-size: 36px;
+        color: rgb(250, 131, 151);
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        margin-bottom: 25px;
+        font-weight: 300;
+        letter-spacing: 3px;
+        animation: fadeInDown 0.8s ease;
+    }
+
+    /* 响应式布局 */
+    @media (max-width: 1400px) {
+        .products-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    @media (max-width: 1100px) {
+        .products-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    /* 登录提示框样式优化 */
+    .login-tip-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .login-tip {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.9);
+        background: rgba(255, 255, 255, 0.95);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        text-align: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        min-width: 320px;
+        border: 2px solid rgba(250, 131, 151, 0.2);
+    }
+
+    .login-tip .icon-container {
+        margin-bottom: 20px;
+    }
+
+    .login-tip .icon-container i {
+        font-size: 48px;
+        color: rgb(250, 131, 151);
+        animation: bounceIn 0.6s ease;
+    }
+
+    .login-tip p {
+        color: rgb(250, 131, 151);
+        margin-bottom: 25px;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .login-tip-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .tip-btn {
+        padding: 12px 28px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 15px;
+        font-weight: 500;
+        min-width: 120px;
+    }
+
+    .login-now {
+        background: rgb(250, 131, 151);
+        color: white;
+    }
+
+    .login-now:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(250, 131, 151, 0.3);
+        background: rgb(255, 100, 124);
+    }
+
+    .cancel {
+        background: rgba(108, 117, 125, 0.1);
+        color: rgb(250, 131, 151);
+    }
+
+    .cancel:hover {
+        background: rgba(108, 117, 125, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .login-tip.show,
+    .login-tip-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .login-tip.show {
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0.3);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        70% {
+            transform: scale(0.9);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeOut {
+        to {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    /* 动画效果 */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
-<!-- 登录注册 -->
-<h1>Please login or register</h1>
-<div class="login-form" style="width:30%; height: 30%;min-height: 300px;min-width: 700px;">
-    <div class="close"></div>
-    <div class="head-info">
-        <label class="lbl-1"></label>
-        <label class="lbl-2"></label>
-        <label class="lbl-3"></label>
-    </div>
-    <div class="clear"></div>
-    <div class="avtar">
-        <img src="../static/images/headimg1.jpg" class="img" alt="Avatar">
-    </div>
-    <form id="login_btn">
-        <a href="{{ url_for('admin_login') }}">管理员登陆</a>
-        <a href="{{ url_for('user_login') }}">用户登陆</a>
-        <a href="{{ url_for('user_register') }}">用户注册</a>
-    </form>
+<!-- 在页面顶部添加一个隐藏的数据属性,保证游客可以搜索商品-->
+<div id="userStatus" 
+     data-logged-in="{{ 'true' if session.get('user_id') else 'false' }}"
+     style="display: none;">
 </div>
-{% endblock %}
 
-{% block tail_js %}
-alert("目前是根目录无法返回");
+<div class="welcome-section">
+    <h1 class="welcome-title">欢迎来到购物商城</h1>
+    <div class="search-container">
+        <form method="get" action="{{ url_for('index') }}" class="search-form">
+            <input type="text" 
+                   name="search" 
+                   class="search-box" 
+                   placeholder="搜索商品名称、类型或描述..." 
+                   value="{{ request.args.get('search', '') }}"
+                   autocomplete="off">
+        </form>
+    </div>
+</div>
+
+<div class="products-container">
+    <div class="products-grid">
+        {% if goods %}
+            {% for good in goods %}
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="{{ url_for('static', filename=good[6] or 'images/default_product.jpg') }}" 
+                         alt="{{ good[1] }}"
+                         loading="lazy">
+                </div>
+                <div class="product-info">
+                    <div class="name-price-container">
+                        <h3 class="product-name">{{ good[1] }}</h3>
+                        <div class="product-price">￥{{ "%.2f"|format(good[2]|float) }}</div>
+                    </div>
+                    
+                    <div class="type-stock-container">
+                        <div class="product-type">
+                            <i class="fas fa-tag"></i> {{ good[3] }}
+                        </div>
+                        <div class="product-stock">
+                            <i class="fas fa-box"></i> 库存:{{ good[5] }}
+                        </div>
+                    </div>
+                    
+                    {% if good[4] %}
+                    <div class="product-description" title="{{ good[4] }}">
+                        {{ good[4] }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="action-buttons">
+                        <button onclick="handleAction('cart', '{{ good[0] }}')" class="login-btn">
+                            <i class="fas fa-shopping-cart"></i> 加入购物车
+                        </button>
+                        <button onclick="handleAction('buy', '{{ good[0] }}')" class="login-btn">
+                            <i class="fas fa-shopping-bag"></i> 购买
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-products">
+                <i class="fas fa-box-open fa-3x"></i>
+                <p>暂无商品数据</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 登录提示框优化 -->
+<div class="login-tip-overlay" id="loginTipOverlay"></div>
+<div class="login-tip" id="loginTip">
+    <div class="icon-container">
+        <i class="fas fa-user-lock"></i>
+    </div>
+    <p>请先登录后再操作</p>
+    <div class="login-tip-buttons">
+        <a href="{{ url_for('user.login') }}" class="tip-btn login-now">
+            <i class="fas fa-sign-in-alt"></i> 立即登录
+        </a>
+        <button class="tip-btn cancel" onclick="hideLoginTip()">
+            <i class="fas fa-times"></i> 取消
+        </button>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// 在JavaScript中读取登录状态
+const isUserLoggedIn = document.getElementById('userStatus').dataset.loggedIn === 'true';
+
+function handleAction(action, goodId) {
+    if (!isUserLoggedIn) {
+        showLoginTip(action);
+        return;
+    }
+
+    switch(action) {
+        case 'cart':
+            addToCart(goodId);
+            break;
+        case 'buy':
+            buyNow(goodId);
+            break;
+    }
+}
+
+function addToCart(goodId) {
+    fetch('/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ good_id: goodId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('已添加到购物车');
+        } else {
+            alert(data.message || '添加失败，请重试');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('操作失败，请重试');
+    });
+}
+
+function buyNow(goodId) {
+    window.location.href = `/order/create/${goodId}`;
+}
+
+function showLoginTip(action) {
+    const tip = document.getElementById('loginTip');
+    const overlay = document.getElementById('loginTipOverlay');
+    
+    tip.classList.add('show');
+    overlay.classList.add('show');
+}
+
+function hideLoginTip() {
+    const tip = document.getElementById('loginTip');
+    const overlay = document.getElementById('loginTipOverlay');
+    
+    tip.classList.remove('show');
+    overlay.classList.remove('show');
+}
+
+// 点击遮罩层关闭弹窗
+document.getElementById('loginTipOverlay').addEventListener('click', hideLoginTip);
+
+// 按ESC键关闭弹窗
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        hideLoginTip();
+    }
+});
+</script>
+{% endblock %}
 {% endblock %}

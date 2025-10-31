@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>管理系统 - {% block title %}{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* 背景样式 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('/static/images/bg1.jpg') center/cover no-repeat fixed;
+            /* filter: blur(3px); */
+            z-index: -1;
+            /* transform: scale(1.02); */
+        }
+
+        /* 顶部导航栏 */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: rgb(250, 131, 151);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .top-nav .logo {
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .top-nav .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-nav a {
+            color: rgb(250, 131, 151);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .top-nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* 主容器 */
+        .main-container {
+            display: flex;
+            margin-top: 60px;
+            min-height: calc(100vh - 60px);
+            width: 100%;
+        }
+
+        /* 左侧菜单 */
+        .side-menu {
+            width: 220px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px 0;
+            position: fixed;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu-item {
+            padding: 16px 25px;
+            color: rgb(250, 131, 151);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin: 5px 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid rgba(255, 255, 255, 0.8);
+            padding-left: 21px;
+        }
+
+        .menu-item::before {
+            content: '•';
+            margin-right: 10px;
+            font-size: 20px;
+            color: rgb(250, 131, 151);
+        }
+
+        .menu-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* 右侧内容区 */
+        .content {
+            flex: 1;
+            margin-left: 220px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(3px);
+            min-height: calc(100vh - 60px);
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        /* 提示消息 */
+        .alert {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            color: rgb(250, 131, 151);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .alert-info {
+            background: rgba(41, 128, 185, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(192, 57, 43, 0.3);
+        }
+
+        /* 美化滚动条 */
+        .side-menu::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .side-menu::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .side-menu::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+
+        .side-menu::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 添加菜单标题 */
+        .side-menu::before {
+            content: '功能导航';
+            color: rgb(250, 131, 151);
+            font-size: 16px;
+            font-weight: bold;
+            padding: 0 25px 20px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .side-menu {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .main-container {
+                flex-direction: column;
+                margin-top: 60px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="logo">管理系统</div>
+        <div class="admin-info">
+            <span>管理员: {{ session.get('admin_name', '未登录') }}</span>
+            {% if session.get('admin_id') %}
+                <a href="{{ url_for('logout') }}">退出登录</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="side-menu">
+            <a href="{{ url_for('admin.index') }}" class="menu-item {% if request.endpoint == 'admin.index' %}active{% endif %}">
+                首页
+            </a>
+            <a href="{{ url_for('admin.goods') }}" class="menu-item {% if request.endpoint == 'admin.goods' %}active{% endif %}">
+                商品管理
+            </a>
+            <a href="{{ url_for('admin.add_good') }}" class="menu-item {% if request.endpoint == 'admin.add_good' %}active{% endif %}">
+                添加商品
+            </a>
+            <a href="{{ url_for('admin.query_good') }}" class="menu-item {% if request.endpoint == 'admin.query_good' %}active{% endif %}">
+                查询商品
+            </a>
+            <a href="{{ url_for('admin.users') }}" class="menu-item {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                用户管理
+            </a>
+            <a href="{{ url_for('admin.orders') }}" class="menu-item {% if request.endpoint == 'admin.orders' %}active{% endif %}">
+                订单管理
+            </a>
+        </div>
+
+        <div class="content">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-info">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

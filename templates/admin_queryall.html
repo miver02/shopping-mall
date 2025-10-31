@@ -1,57 +1,276 @@
-{% extends "base_header.html" %}
+{% extends "admin_base.html" %}
 
-{% block title %} 所有商品 {% endblock %}
+{% block title %}商品管理{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* 欢迎区域样式 */
+    .welcome-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        color: rgb(250, 131, 151);
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .welcome-title {
+        font-size: 28px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    /* 表格卡片样式 */
+    .table-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .table-card:hover {
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 表格样式 */
+    .table {
+        width: 100%;
+        margin-bottom: 0;
+        color: rgb(250, 131, 151);
+    }
+
+    .table thead th {
+        background: rgba(250, 131, 151, 0.2);
+        border: none;
+        padding: 15px;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table tbody td {
+        border: none;
+        padding: 12px;
+        text-align: center;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .table tbody tr {
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .table tbody tr:hover {
+        background: rgba(250, 131, 151, 0.1);
+        transform: translateY(-2px);
+    }
+
+    /* 价格列样式 */
+    .price-column {
+        font-weight: bold;
+        color: #f1c40f !important;
+    }
+
+    /* 操作按钮样式 */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .action-btn {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        font-size: 13px;
+    }
+
+    /* 修改按钮 */
+    .btn-modify {
+        background: rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-modify:hover {
+        background: rgba(52, 152, 219, 0.5);
+        transform: translateY(-2px);
+    }
+
+    /* 删除按钮 */
+    .btn-delete {
+        background: rgba(231, 76, 60, 0.3);
+    }
+
+    .btn-delete:hover {
+        background: rgba(231, 76, 60, 0.5);
+        transform: translateY(-2px);
+    }
+
+    /* 描述列样式 */
+    .description-cell {
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+        .welcome-title {
+            font-size: 24px;
+        }
+
+        .table-card {
+            padding: 15px;
+        }
+
+        .table thead th {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .table tbody td {
+            padding: 8px;
+            font-size: 13px;
+        }
+    }
+
+    /* SweetAlert2 自定义样式 */
+    .swal2-popup {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px) !important;
+        border-radius: 20px !important;
+    }
+
+    .swal2-title {
+        color: rgb(250, 131, 151) !important;
+        font-size: 24px !important;
+    }
+
+    .swal2-html-container {
+        color: #666 !important;
+    }
+
+    .swal2-confirm {
+        background: rgba(231, 76, 60, 0.8) !important;
+        border-radius: 10px !important;
+    }
+
+    .swal2-cancel {
+        background: rgba(52, 152, 219, 0.8) !important;
+        border-radius: 10px !important;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- 所有商品标题 -->
-<h1>Goods of all</h1>
-<div class="show-form" style="width: 30%; height: auto; min-height: 300px; min-width: 700px;">
-    <div class="close"></div>
-    <div class="head-info">
-        <label class="lbl-1"></label>
-        <label class="lbl-2"></label>
-        <label class="lbl-3"></label>
+<div class="container mt-4">
+    <div class="welcome-section">
+        <h1 class="welcome-title">商品管理</h1>
     </div>
-    <!-- 显示错误信息 -->
-    {% if error %}
-    <div class="error">
-        <strong>Error:</strong> {{ error }}
-    </div>
-    {% endif %}
-    <!-- 商品信息表单 -->
-    <form action="" method="post">
-        <h4 align="center">所有商品</h4>
-        <table class="user-table" width="600" border="1" align="center">
-            <tr>
-                <th align="center">商品编号</th>
-                <th align="center">商品名</th>
-                <th align="center">商品价格</th>
-                <th align="center">商品类型</th>
-                <th align="center">商品描述</th>
-                <th align="center">选定</th>
-            </tr>
-            {% for good in goods %}
-            <tr>
-                <td>{{ good[0] }}</td>
-                <td>{{ good[1] }}</td>
-                <td>{{ good[2] }}</td>
-                <td>{{ good[3] }}</td>
-                <td>{{ good[4] }}</td>
-                <td align="center"><input type="radio" name="radio" value="{{ good[0] }}"></td>
-            </tr>
-            {% endfor %}
-        </table>
-        <br><br>
-        <!-- 表单操作按钮 -->
-        <div class="actions" align="center">
-            <input type="submit" name="add" value="添加">
-            <input type="submit" name="modify" value="修改">
-            <input type="submit" name="delete" value="删除">
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>商品编号</th>
+                        <th>商品名称</th>
+                        <th>价格</th>
+                        <th>类型</th>
+                        <th>描述</th>
+                        <th>库存</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for good in goods %}
+                    <tr>
+                        <td>{{ good[0] }}</td>
+                        <td>{{ good[1] }}</td>
+                        <td class="price-column">¥{{ "%.2f"|format(good[2]|float) }}</td>
+                        <td>{{ good[3] }}</td>
+                        <td>{{ good[4] }}</td>
+                        <td class="description-cell">{{ good[5] }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('admin.modify_good', bar_code=good[0]) }}" 
+                                   class="action-btn btn-modify">
+                                    <i class="fas fa-edit"></i>
+                                    <span>修改</span>
+                                </a>
+                                <a href="#" 
+                                   class="action-btn btn-delete"
+                                   onclick="confirmDelete('{{ good[0] }}', '{{ good[1] }}')">
+                                    <i class="fas fa-trash"></i>
+                                    <span>删除</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </form>
+    </div>
 </div>
 {% endblock %}
 
-{% block tail_js %}
-window.location.href = "{{ url_for('admin') }}";
+{% block extra_js %}
+<!-- 引入 SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function selectRow(row, barCode) {
+    document.querySelectorAll('.selectable-row').forEach(r => {
+        r.classList.remove('selected');
+    });
+    
+    row.classList.add('selected');
+    
+    const radio = row.querySelector('input[type="radio"]');
+    radio.checked = true;
+}
+
+document.querySelectorAll('.radio-custom').forEach(radio => {
+    radio.addEventListener('change', function(e) {
+        const row = this.closest('.selectable-row');
+        selectRow(row, this.value);
+        e.stopPropagation();
+    });
+});
+
+function confirmDelete(barCode, goodName) {
+    Swal.fire({
+        title: '确认删除商品？',
+        html: `您确定要删除商品 <strong>${goodName}</strong> 吗？<br>此操作不可撤销。`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: '确认删除',
+        cancelButtonText: '取消',
+        reverseButtons: true,
+        customClass: {
+            popup: 'swal2-popup',
+            title: 'swal2-title',
+            confirmButton: 'swal2-confirm',
+            cancelButton: 'swal2-cancel'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = "{{ url_for('admin.delete_good', bar_code='') }}" + barCode;
+        }
+    });
+    return false;
+}
+</script>
 {% endblock %}
